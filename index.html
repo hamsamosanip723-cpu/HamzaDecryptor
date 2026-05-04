@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>HAMZA DECRYPTOR</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Orbitron', Arial;
+  background: #030615;
+  color:white;
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(0, 191, 255, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(0, 255, 255, 0.05) 0%, transparent 40%);
+  min-height: 100vh;
+}
+
+.header{
+  background: linear-gradient(135deg, #00bfff, #00ffff);
+  text-align:center;
+  padding:20px;
+  font-weight:900;
+  font-size:26px;
+  color:#030615;
+  text-shadow: 0 0 15px #fff;
+  box-shadow: 0 0 30px #00bfff, 0 0 60px #00ffff;
+  letter-spacing: 3px;
+  border-bottom: 1px solid #00ffff;
+}
+
+.container{
+  width:90%;
+  max-width:900px;
+  margin:auto;
+  padding:10px;
+}
+
+.card{
+  background: rgba(8, 15, 40, 0.8);
+  border: 1px solid rgba(0, 191, 255, 0.5);
+  padding:25px;
+  border-radius:20px;
+  margin-top:30px;
+  box-shadow: 
+    0 0 25px rgba(0, 191, 255, 0.4), 
+    inset 0 0 25px rgba(0, 191, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+/* --- SELECT BOX --- */
+select{
+  width:100%;
+  padding:16px;
+  margin-top:12px;
+  border:none;
+  border-radius:10px;
+  background: rgba(10, 20, 50, 0.8);
+  color:#00ffff;
+  border: 1px solid rgba(0, 191, 255, 0.5);
+  box-shadow: inset 0 0 12px rgba(0, 191, 255, 0.4);
+  font-family:'Orbitron', Arial;
+  font-size:15px;
+  cursor:pointer;
+}
+
+/* --- FILE INPUT --- */
+input[type="file"]{
+  width:100%;
+  padding:16px;
+  margin-top:12px;
+  border:none;
+  border-radius:10px;
+  background: rgba(10, 20, 50, 0.8);
+  color:#00ffff;
+  border: 1px solid rgba(0, 191, 255, 0.5);
+  box-shadow: inset 0 0 12px rgba(0, 191, 255, 0.4);
+  font-family:'Orbitron', Arial;
+  font-size:15px;
+  display: block;
+}
+
+input[type="file"]::file-selector-button{
+  background: linear-gradient(135deg, #00bfff, #00ffff);
+  border: none;
+  padding:10px 20px;
+  border-radius:8px;
+  color:#030615;
+  font-weight:bold;
+  font-family:'Orbitron';
+  cursor:pointer;
+  margin-right:15px;
+  box-shadow: 0 0 10px #00bfff;
+}
+
+button{
+  width:100%;
+  padding:16px;
+  margin-top:15px;
+  border:none;
+  border-radius:10px;
+  background: linear-gradient(135deg, #00bfff, #00ffff);
+  font-weight:bold;
+  cursor:pointer;
+  color:#030615;
+  font-family:'Orbitron', Arial;
+  font-size:16px;
+  text-transform: uppercase;
+  box-shadow: 0 0 20px #00bfff;
+  transition: all 0.3s ease;
+  letter-spacing: 1px;
+}
+
+button:hover{
+  box-shadow: 0 0 35px #00ffff, 0 0 50px #00bfff;
+  transform: translateY(-3px);
+}
+
+/* --- RESULT BOX --- */
+.result-area{
+  margin-top:20px;
+  padding:15px;
+  border-radius:10px;
+  background: rgba(10, 20, 50, 0.9);
+  border: 1px solid rgba(0, 191, 255, 0.5);
+  box-shadow: inset 0 0 12px rgba(0, 191, 255, 0.4);
+  min-height:300px;
+  max-height:600px;
+  overflow:auto;
+  white-space: pre;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size:13px;
+  line-height:1.5;
+  color:#e0e0e0;
+}
+
+.valid{
+  color:#00ff9c;
+  text-shadow: 0 0 10px #00ff9c;
+}
+
+h3{
+  text-align:center;
+  color:#00ffff;
+  text-shadow:0 0 15px #00ffff;
+  font-size:20px;
+  margin-bottom:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">HAMZA DECRYPTOR</div>
+
+<div class="container">
+
+  <div class="card">
+    <h3>🔐 SELECT LANGUAGE</h3>
+    <select id="langSelect">
+      <option value="lua">LUA</option>
+      <option value="python">PYTHON</option>
+    </select>
+
+    <h3 style="margin-top:20px;">📂 SELECT FILE</h3>
+    <input type="file" id="fileInput" accept=".lua,.py,.txt,.pyc">
+
+    <button onclick="decryptFile()">🔓 DECRYPT NOW</button>
+    <button onclick="saveCode()" style="background:linear-gradient(135deg, #00ff9c, #00cc7a); margin-top:10px;">💾 SAVE DECRYPTED</button>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none;">
+    <h3>📜 DECRYPTED SOURCE CODE</h3>
+    <div class="result-area" id="resultBox"></div>
+  </div>
+
+</div>
+
+<script>
+
+let decryptedCode = "";
+
+function decryptFile(){
+  const fileInput = document.getElementById('fileInput');
+  const lang = document.getElementById('langSelect').value;
+  const resultBox = document.getElementById('resultBox');
+  const resultCard = document.getElementById('resultCard');
+
+  if(!fileInput.files.length){
+    alert("⚠️ Please select a file first!");
+    return;
+  }
+
+  const file = fileInput.files[0];
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    let content = e.target.result;
+    
+    if(lang === "python"){
+      decryptedCode = pythonDecrypt(content);
+    } else {
+      decryptedCode = luaClean(content);
+    }
+
+    resultBox.innerHTML = decryptedCode;
+    resultCard.style.display = "block";
+    
+    alert("✅ Decryption Complete!");
+  };
+
+  reader.readAsText(file);
+}
+
+// ======================================
+// 🔥 PYTHON DECRYPTION ENGINE
+// ======================================
+function pythonDecrypt(code){
+  // Step 1: Try to decode Base64
+  try {
+    if(code.match(/^[A-Za-z0-9+/]+={0,2}$/)){
+      code = atob(code);
+    }
+  } catch(e){}
+
+  // Step 2: Remove escape characters
+  code = code.replace(/\\n/g, '\n');
+  code = code.replace(/\\'/g, "'");
+  code = code.replace(/\\"/g, '"');
+  code = code.replace(/\\t/g, '    ');
+
+  // Step 3: Remove obfuscation junk
+  code = code.replace(/__import__\('zlib'\)\.decompress\(__import__\('base64'\)\.b64decode\(/g, '');
+  code = code.replace(/eval\(/g, '');
+  code = code.replace(/exec\(/g, '');
+  code = code.replace(/\)/g, '');
+
+  // Step 4: Humanize & Format
+  code = code.replace(/:/g, ':\n');
+  code = code.replace(/;/g, ';\n');
+  code = code.replace(/\n\s*\n/g, '\n');
+
+  // Indentation
+  let lines = code.split('\n');
+  let indent = 0;
+  let formatted = "";
+
+  lines.forEach(line => {
+    line = line.trim();
+    if(line === "") return;
+
+    if(line.startsWith('else') || line.startsWith('elif') || line.startsWith('except') || line.startsWith('finally')){
+      indent--;
+    }
+
+    formatted += "    ".repeat(indent) + line + "\n";
+
+    if(line.endsWith(':')){
+      indent++;
+    }
+  });
+
+  // Syntax Highlight
+  formatted = formatted.replace(/def|class|if|else|elif|for|while|try|except|import|from|return|print|in|and|or|not/g, '<span class="valid">$&</span>');
+
+  return formatted;
+}
+
+// ======================================
+// 🟡 LUA CLEANER
+// ======================================
+function luaClean(code){
+  code = code.replace(/\s+/g, ' ');
+  code = code.replace(/;/g, ';\n');
+  code = code.replace(/}/g, '}\n');
+  code = code.replace(/{/g, '\n{');
+  code = code.replace(/\n\s*\n/g, '\n');
+
+  let lines = code.split('\n');
+  let indentLevel = 0;
+  let formatted = "";
+
+  lines.forEach(line => {
+    line = line.trim();
+    if(line === "") return;
+
+    if(line.startsWith('}') || line.startsWith(')') || line.startsWith(']')){
+      indentLevel--;
+    }
+
+    formatted += "    ".repeat(indentLevel) + line + "\n";
+
+    if(line.endsWith('{') || line.endsWith('(') || line.endsWith('[')){
+      indentLevel++;
+    }
+  });
+
+  formatted = formatted.replace(/function|local|if|then|else|end|for|while|do|return/g, '<span class="valid">$&</span>');
+
+  return formatted;
+}
+
+// ======================================
+// 💾 SAVE FUNCTION
+// ======================================
+function saveCode(){
+  if(decryptedCode === ""){
+    alert("⚠️ No code to save!");
+    return;
+  }
+
+  let cleanText = decryptedCode.replace(/<[^>]*>/g, '');
+
+  const blob = new Blob([cleanText], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = "HAMZA_DECRYPTED.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  alert("✅ Saved as HAMZA_DECRYPTED.txt");
+}
+
+</script>
+
+</body>
+</html>
